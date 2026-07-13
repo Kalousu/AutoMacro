@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoMacro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1 class="title">AutoMacro</h1>
+      <div class="hotkey-info">
+        <span class="hotkey-badge">F6</span> Start
+        <span class="hotkey-badge">F7</span> Stop
+      </div>
+    </header>
+
+    <!-- Tab Navigation -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="autoclicker">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        Auto-Clicker
+      </button>
+      <button class="tab-btn" data-tab="recorder">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+        Recorder
+      </button>
+      <button class="tab-btn" data-tab="player">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        Player
+      </button>
+      <button class="tab-btn" data-tab="overlay">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        Overlay
+      </button>
+      <button class="tab-btn" data-tab="options">
+        <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07M8.46 8.46a5 5 0 0 0 0 7.07"/>
+        </svg>
+        Options
+      </button>
+    </nav>
+
+    <!-- Tab Content -->
+    <main class="content">
+      <!-- Auto-Clicker Tab -->
+      <div class="tab-content active" id="autoclicker">
+        <div class="card">
+          <h2 class="card-title">Auto-Clicker Settings</h2>
+          
+          <div class="form-group">
+            <label for="click-interval">Click Interval (ms)</label>
+            <input type="number" id="click-interval" class="input" value="100" min="10" max="10000">
+            <span class="input-hint">Minimum: 10ms, Maximum: 10000ms</span>
+          </div>
+
+          <div class="form-group">
+            <label>Click Position</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="position" value="current" checked>
+                <span>Current Mouse Position</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="position" value="fixed">
+                <span>Fixed Position</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group" id="fixed-position-group" style="display: none;">
+            <div class="input-row">
+              <div class="input-col">
+                <label for="pos-x">X Position</label>
+                <input type="number" id="pos-x" class="input" value="0" min="0">
+              </div>
+              <div class="input-col">
+                <label for="pos-y">Y Position</label>
+                <input type="number" id="pos-y" class="input" value="0" min="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button id="start-clicker" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Start Clicking
+            </button>
+            <button id="stop-clicker" class="btn btn-secondary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+              Stop
+            </button>
+          </div>
+
+          <div class="status-bar">
+            <div class="status-indicator" id="clicker-status">
+              <span class="status-dot"></span>
+              <span class="status-text">Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recorder Tab -->
+      <div class="tab-content" id="recorder">
+        <div class="card">
+          <h2 class="card-title">Macro Recorder</h2>
+          
+          <div class="info-box">
+            <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <p>Click "Start Recording" and perform your actions. Click "Stop Recording" when done. You can then save your macro for later use.</p>
+          </div>
+
+          <div class="button-group">
+            <button id="start-recording" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+              </svg>
+              Start Recording
+            </button>
+            <button id="stop-recording" class="btn btn-secondary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+              Stop Recording
+            </button>
+          </div>
+
+          <div class="status-bar">
+            <div class="status-indicator" id="recorder-status">
+              <span class="status-dot"></span>
+              <span class="status-text">Ready</span>
+            </div>
+          </div>
+
+          <div id="save-macro-section" style="display: none;">
+            <div class="form-group">
+              <label for="macro-name">Macro Name</label>
+              <input type="text" id="macro-name" class="input" placeholder="Enter macro name...">
+            </div>
+            <button id="save-macro" class="btn btn-primary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Save Macro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Tab -->
+      <div class="tab-content" id="player">
+        <div class="card">
+          <h2 class="card-title">Macro Player</h2>
+          
+          <div class="form-group">
+            <label for="macro-select">Select Macro</label>
+            <select id="macro-select" class="input">
+              <option value="">No macros saved</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="repeat-count">Repeat Count</label>
+            <div class="input-row">
+              <input type="number" id="repeat-count" class="input" value="1" min="1" max="1000">
+              <label class="checkbox-label">
+                <input type="checkbox" id="infinite-repeat">
+                <span>Infinite Loop</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button id="play-macro" class="btn btn-primary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              Play Macro
+            </button>
+            <button id="stop-macro" class="btn btn-secondary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="6" y="6" width="12" height="12"/>
+              </svg>
+              Stop
+            </button>
+            <button id="delete-macro" class="btn btn-danger" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+              Delete
+            </button>
+          </div>
+
+          <div class="status-bar">
+            <div class="status-indicator" id="player-status">
+              <span class="status-dot"></span>
+              <span class="status-text">Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overlay Tab -->
+      <div class="tab-content" id="overlay">
+        <div class="card">
+          <h2 class="card-title">Picture Overlay</h2>
+          
+          <div class="info-box">
+            <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <p>Select an image to display as an overlay on your screen. You can drag, resize, and adjust the transparency of the overlay window.</p>
+          </div>
+
+          <div class="form-group">
+            <label>Selected Image</label>
+            <div class="file-input-wrapper">
+              <button id="select-image" class="btn btn-secondary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                Choose Image
+              </button>
+              <span id="selected-image-name" class="file-name">No image selected</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="overlay-opacity">Opacity: <span id="opacity-value">80</span>%</label>
+            <input type="range" id="overlay-opacity" class="slider" min="10" max="100" value="80">
+          </div>
+
+          <div class="form-group">
+            <label for="overlay-scale">Scale: <span id="scale-value">100</span>%</label>
+            <input type="range" id="overlay-scale" class="slider" min="25" max="200" value="100">
+          </div>
+
+          <div class="button-group">
+            <button id="show-overlay" class="btn btn-primary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              Show Overlay
+            </button>
+            <button id="hide-overlay" class="btn btn-secondary" disabled>
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+              Hide Overlay
+            </button>
+          </div>
+
+          <div class="status-bar">
+            <div class="status-indicator" id="overlay-status">
+              <span class="status-dot"></span>
+              <span class="status-text">No overlay active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Options Tab -->
+      <div class="tab-content" id="options">
+        <div class="card">
+          <h2 class="card-title">Hotkey Settings</h2>
+
+          <div class="hotkey-section">
+            <div class="hotkey-section-label">Auto-Clicker</div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Start Clicking</span>
+              <button class="hotkey-bind-btn" data-action="autoclicker-start">
+                <span class="hotkey-bind-key" id="bind-autoclicker-start">F6</span>
+              </button>
+            </div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Stop Clicking</span>
+              <button class="hotkey-bind-btn" data-action="autoclicker-stop">
+                <span class="hotkey-bind-key" id="bind-autoclicker-stop">F7</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hotkey-section">
+            <div class="hotkey-section-label">Macro Recorder</div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Start Recording</span>
+              <button class="hotkey-bind-btn" data-action="recording-start">
+                <span class="hotkey-bind-key" id="bind-recording-start">F8</span>
+              </button>
+            </div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Stop Recording</span>
+              <button class="hotkey-bind-btn" data-action="recording-stop">
+                <span class="hotkey-bind-key" id="bind-recording-stop">F9</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="hotkey-section">
+            <div class="hotkey-section-label">Macro Player</div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Play Macro</span>
+              <button class="hotkey-bind-btn" data-action="macro-play">
+                <span class="hotkey-bind-key" id="bind-macro-play">F10</span>
+              </button>
+            </div>
+            <div class="hotkey-row">
+              <span class="hotkey-row-label">Stop Macro</span>
+              <button class="hotkey-bind-btn" data-action="macro-stop">
+                <span class="hotkey-bind-key" id="bind-macro-stop">F11</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="hotkey-hint">Click a button, then press any key or function key to rebind.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
