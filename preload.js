@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   stopAutoClicker: () => ipcRenderer.send('stop-autoclicker'),
   onAutoClickerStatus: (callback) => ipcRenderer.on('autoclicker-status', (event, status) => callback(status)),
   onAutoClickerError: (callback) => ipcRenderer.on('autoclicker-error', (event, error) => callback(error)),
+  pickPosition: () => ipcRenderer.send('pick-position'),
+  onPickPositionCountdown: (callback) => ipcRenderer.on('pick-position-countdown', (event, n) => callback(n)),
+  onPickPositionResult: (callback) => ipcRenderer.on('pick-position-result', (event, pos) => callback(pos)),
 
   // Macro Recording
   startRecording: () => ipcRenderer.send('start-recording'),
@@ -50,4 +53,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   loadHotkeys: () => ipcRenderer.send('load-hotkeys'),
   registerHotkeys: (hotkeys) => ipcRenderer.send('register-hotkeys', hotkeys),
   onHotkeysLoaded: (callback) => ipcRenderer.on('hotkeys-loaded', (event, hotkeys) => callback(hotkeys)),
+
+  // Key Mapper
+  setKeyMappings: (mappings) => ipcRenderer.send('set-key-mappings', mappings),
+  loadKeyMappings: () => ipcRenderer.send('load-key-mappings'),
+  onKeyMappingsLoaded: (callback) => ipcRenderer.on('key-mappings-loaded', (event, mappings) => callback(mappings)),
 });

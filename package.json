@@ -25,21 +25,21 @@
     ],
     "mac": {
       "category": "public.app-category.utilities",
-      "icon": "build/icon.icns",
+      "icon": "assets/icon.icns",
       "target": [
         "dmg",
         "zip"
       ]
     },
     "win": {
-      "icon": "build/icon.ico",
+      "icon": "assets/icon.ico",
       "target": [
         "nsis",
         "portable"
       ]
     },
     "linux": {
-      "icon": "build/icon.png",
+      "icon": "assets/icon.png",
       "target": [
         "AppImage",
         "deb"

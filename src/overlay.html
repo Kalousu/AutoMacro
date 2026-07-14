@@ -101,6 +101,12 @@
       border-style: solid;
       border-width: 0 0 12px 12px;
       border-color: transparent transparent rgba(59, 130, 246, 0.6) transparent;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    body:hover #resize-handle::after {
+      opacity: 1;
     }
   </style>
 </head>

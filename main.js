@@ -16,6 +16,8 @@ let isRecording = false;
 let recordedMacro = [];
 let recordingStartTime = 0;
 let macroTimeouts = [];
+let keyMappings = {}; // { fromKeycode: toKey }
+let keyMapperActive = false;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -255,6 +257,21 @@ ipcMain.on('update-overlay', (event, { opacity, scale }) => {
   }
 });
 
+ipcMain.on('pick-position', (event) => {
+  let countdown = 3;
+  event.reply('pick-position-countdown', countdown);
+  const interval = setInterval(() => {
+    countdown--;
+    if (countdown > 0) {
+      event.reply('pick-position-countdown', countdown);
+    } else {
+      clearInterval(interval);
+      const pos = robot.getMousePos();
+      event.reply('pick-position-result', pos);
+    }
+  }, 1000);
+});
+
 ipcMain.on('select-image', async (event) => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
@@ -308,6 +325,41 @@ ipcMain.on('load-hotkeys', (event) => {
 
 ipcMain.on('register-hotkeys', (event, hotkeyMap) => {
   registerHotkeys(hotkeyMap);
+});
+
+// Key Mapper
+function applyKeyMappings(mappings) {
+  keyMappings = mappings || {};
+  const hasEntries = Object.keys(keyMappings).length > 0;
+
+  if (hasEntries && !keyMapperActive) {
+    uIOhook.on('keydown', (e) => {
+      const toKey = keyMappings[e.keycode];
+      if (toKey) {
+        try { robot.keyTap(toKey); } catch (_) {}
+      }
+    });
+    if (!isRecording) uIOhook.start();
+    keyMapperActive = true;
+  } else if (!hasEntries && keyMapperActive) {
+    if (!isRecording) {
+      uIOhook.stop();
+      uIOhook.removeAllListeners();
+    }
+    keyMapperActive = false;
+  }
+}
+
+ipcMain.on('set-key-mappings', (event, mappings) => {
+  if (store) store.set('keyMappings', mappings);
+  applyKeyMappings(mappings);
+  event.reply('key-mappings-loaded', mappings);
+});
+
+ipcMain.on('load-key-mappings', (event) => {
+  const saved = store ? store.get('keyMappings', {}) : {};
+  applyKeyMappings(saved);
+  event.reply('key-mappings-loaded', saved);
 });
 
 // Global shortcuts

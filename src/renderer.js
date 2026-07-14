@@ -80,6 +80,24 @@ window.electronAPI.onAutoClickerError((error) => {
   stopClickerBtn.click();
 });
 
+const pickPositionBtn = document.getElementById('pick-position');
+
+pickPositionBtn.addEventListener('click', () => {
+  pickPositionBtn.disabled = true;
+  window.electronAPI.pickPosition();
+});
+
+window.electronAPI.onPickPositionCountdown((n) => {
+  pickPositionBtn.textContent = `Move mouse… ${n}`;
+});
+
+window.electronAPI.onPickPositionResult((pos) => {
+  posXInput.value = pos.x;
+  posYInput.value = pos.y;
+  pickPositionBtn.disabled = false;
+  pickPositionBtn.innerHTML = `<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg> Pick Position (3s)`;
+});
+
 // ===== MACRO RECORDER =====
 const startRecordingBtn = document.getElementById('start-recording');
 const stopRecordingBtn = document.getElementById('stop-recording');
@@ -417,3 +435,173 @@ function normalizeKey(e) {
 }
 
 loadHotkeys();
+
+// ===== KEY MAPPER =====
+const kmFromBtn = document.getElementById('km-from-btn');
+const kmToBtn = document.getElementById('km-to-btn');
+const kmConfirmBtn = document.getElementById('km-confirm-btn');
+const kmList = document.getElementById('km-list');
+const kmStatus = document.getElementById('km-status');
+
+let kmMappings = {}; // { keycode: { label, toKey, toLabel } }
+let kmListening = null; // 'from' | 'to'
+let kmPending = { fromKeycode: null, fromLabel: null, toKey: null, toLabel: null };
+
+function kmSetListening(which) {
+  kmListening = which;
+  if (which === 'from') {
+    kmFromBtn.textContent = 'Press a key...';
+    kmFromBtn.classList.add('listening');
+    kmFromBtn.classList.remove('set');
+  } else {
+    kmToBtn.textContent = 'Press a key...';
+    kmToBtn.classList.add('listening');
+    kmToBtn.classList.remove('set');
+  }
+}
+
+function kmStopListening() {
+  kmFromBtn.classList.remove('listening');
+  kmToBtn.classList.remove('listening');
+  kmListening = null;
+}
+
+kmFromBtn.addEventListener('click', () => {
+  if (kmListening === 'from') { kmStopListening(); return; }
+  kmStopListening();
+  kmSetListening('from');
+});
+
+kmToBtn.addEventListener('click', () => {
+  if (kmListening === 'to') { kmStopListening(); return; }
+  kmStopListening();
+  kmSetListening('to');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!kmListening) return;
+  if (!document.getElementById('keymapper').classList.contains('active')) return;
+  e.preventDefault();
+  if (e.key === 'Escape') { kmStopListening(); return; }
+
+  const label = kmKeyLabel(e);
+  const keycode = e.keyCode;
+
+  if (kmListening === 'from') {
+    kmPending.fromKeycode = keycode;
+    kmPending.fromLabel = label;
+    kmFromBtn.textContent = label;
+    kmFromBtn.classList.remove('listening');
+    kmFromBtn.classList.add('set');
+    kmListening = null;
+    kmToBtn.disabled = false;
+  } else {
+    kmPending.toKey = kmKeyToRobotKey(e);
+    kmPending.toLabel = label;
+    kmToBtn.textContent = label;
+    kmToBtn.classList.remove('listening');
+    kmToBtn.classList.add('set');
+    kmListening = null;
+    if (kmPending.fromKeycode && kmPending.toKey) {
+      kmConfirmBtn.disabled = false;
+    }
+  }
+});
+
+kmConfirmBtn.addEventListener('click', () => {
+  if (!kmPending.fromKeycode || !kmPending.toKey) return;
+  kmMappings[kmPending.fromKeycode] = { label: kmPending.fromLabel, toKey: kmPending.toKey, toLabel: kmPending.toLabel };
+  kmSave();
+  kmRender();
+  kmReset();
+});
+
+function kmReset() {
+  kmPending = { fromKeycode: null, fromLabel: null, toKey: null, toLabel: null };
+  kmFromBtn.textContent = 'Click to set';
+  kmFromBtn.classList.remove('set', 'listening');
+  kmToBtn.textContent = 'Click to set';
+  kmToBtn.classList.remove('set', 'listening');
+  kmToBtn.disabled = true;
+  kmConfirmBtn.disabled = true;
+  kmListening = null;
+}
+
+function kmRender() {
+  const entries = Object.entries(kmMappings);
+  if (entries.length === 0) {
+    kmList.innerHTML = '<p class="km-empty">No mappings yet</p>';
+    kmStatus.querySelector('.status-text').textContent = 'No mappings active';
+    kmStatus.classList.remove('running');
+    return;
+  }
+
+  kmList.innerHTML = entries.map(([keycode, { label, toLabel }]) => `
+    <div class="km-item" data-keycode="${keycode}">
+      <div class="km-item-keys">
+        <span class="km-tag">${label}</span>
+        <svg class="km-item-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+        <span class="km-tag">${toLabel}</span>
+      </div>
+      <button class="km-remove-btn" data-keycode="${keycode}" title="Remove">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  `).join('');
+
+  kmList.querySelectorAll('.km-remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      delete kmMappings[btn.dataset.keycode];
+      kmSave();
+      kmRender();
+    });
+  });
+
+  const count = entries.length;
+  kmStatus.querySelector('.status-text').textContent = `${count} mapping${count !== 1 ? 's' : ''} active`;
+  kmStatus.classList.add('running');
+}
+
+function kmSave() {
+  const payload = {};
+  for (const [keycode, { toKey }] of Object.entries(kmMappings)) {
+    payload[keycode] = toKey;
+  }
+  window.electronAPI.setKeyMappings(payload);
+}
+
+function kmKeyLabel(e) {
+  if (e.key.length === 1) return e.key.toUpperCase();
+  const map = { ' ': 'Space', 'ArrowUp': '↑', 'ArrowDown': '↓', 'ArrowLeft': '←', 'ArrowRight': '→' };
+  return map[e.key] || e.key;
+}
+
+function kmKeyToRobotKey(e) {
+  if (e.key.length === 1) return e.key.toLowerCase();
+  const map = {
+    'F1':'f1','F2':'f2','F3':'f3','F4':'f4','F5':'f5','F6':'f6',
+    'F7':'f7','F8':'f8','F9':'f9','F10':'f10','F11':'f11','F12':'f12',
+    'Enter':'enter','Backspace':'backspace','Tab':'tab','Escape':'escape',
+    'Delete':'delete','Insert':'insert','Home':'home','End':'end',
+    'PageUp':'pageup','PageDown':'pagedown',
+    'ArrowUp':'up','ArrowDown':'down','ArrowLeft':'left','ArrowRight':'right',
+    'Shift':'shift','Control':'control','Alt':'alt','Meta':'command',
+    ' ':'space',
+  };
+  return map[e.key] || e.key.toLowerCase();
+}
+
+window.electronAPI.onKeyMappingsLoaded((mappings) => {
+  for (const [keycode, toKey] of Object.entries(mappings)) {
+    if (!kmMappings[keycode]) {
+      kmMappings[keycode] = { label: `Key(${keycode})`, toKey, toLabel: toKey };
+    }
+  }
+  kmRender();
+});
+
+window.electronAPI.loadKeyMappings();
